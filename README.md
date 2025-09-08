@@ -39,10 +39,10 @@ Gson 2.11.0
 
  Setup & Run (Windows / PowerShell)
 1. Compile
-javac --module-path "C:\Users\hegdn\OneDrive\Desktop\SmartTaskScheduler\openjfx-21.0.8_windows-x64_bin-sdk\javafx-sdk-21.0.8\lib" --add-modules javafx.controls -cp ".;lib\gson-2.11.0.jar" -d out src\model\Task.java src\manager\TaskManager.java src\util\JsonUtil.java src\app\TaskSchedulerApp.java
+javac --module-path "SmartTaskScheduler\openjfx-21.0.8_windows-x64_bin-sdk\javafx-sdk-21.0.8\lib" --add-modules javafx.controls -cp ".;lib\gson-2.11.0.jar" -d out src\model\Task.java src\manager\TaskManager.java src\util\JsonUtil.java src\app\TaskSchedulerApp.java
 
 2. Run
-java --module-path "C:\Users\hegdn\OneDrive\Desktop\SmartTaskScheduler\openjfx-21.0.8_windows-x64_bin-sdk\javafx-sdk-21.0.8\lib" --add-modules javafx.controls -cp "out;lib\gson-2.11.0.jar" app.TaskSchedulerApp
+java --module-path "SmartTaskScheduler\openjfx-21.0.8_windows-x64_bin-sdk\javafx-sdk-21.0.8\lib" --add-modules javafx.controls -cp "out;lib\gson-2.11.0.jar" app.TaskSchedulerApp
 
  How to Use
 Add Task: Enter title, select priority & deadline → click Add Task
