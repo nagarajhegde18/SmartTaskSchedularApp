@@ -10,13 +10,13 @@ import model.Task;
 import util.JsonUtil;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 
 public class TaskSchedulerApp extends Application {
     private TaskManager manager = new TaskManager();
-    private ListView<String> taskListView = new ListView<>();
-    private final String DATA_FILE = "tasks.json";
+    private ListView<Task> taskListView = new ListView<>();
 
     public static void main(String[] args) {
         launch(args);
@@ -25,7 +25,12 @@ public class TaskSchedulerApp extends Application {
     @Override
     public void start(Stage stage) {
         // Load tasks from file
-        try { JsonUtil.loadTasks(manager, DATA_FILE); } catch (Exception e) { e.printStackTrace(); }
+        try {
+            List<Task> loaded = JsonUtil.loadTasks();
+            loaded.forEach(manager::addTask);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
         TextField titleField = new TextField();
         titleField.setPromptText("Task Title");
@@ -44,29 +49,30 @@ public class TaskSchedulerApp extends Application {
 
         Button deleteButton = new Button("Delete Selected");
         deleteButton.setOnAction(e -> {
-            int index = taskListView.getSelectionModel().getSelectedIndex();
-            if (index >= 0) {
-                Task task = manager.getAllTasks().get(index);
-                manager.getAllTasks().remove(task);
+            Task selected = taskListView.getSelectionModel().getSelectedItem();
+            if (selected != null) {
+                manager.removeTask(selected);
                 updateList();
             }
         });
 
         Button saveButton = new Button("Save Tasks");
         saveButton.setOnAction(e -> {
-            try { JsonUtil.saveTasks(manager, DATA_FILE); } catch (Exception ex) { ex.printStackTrace(); }
+            try {
+                JsonUtil.saveTasks(manager.getAllTasks());
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
         });
 
         Button filterTodayButton = new Button("Today's Tasks");
         filterTodayButton.setOnAction(e -> {
-            taskListView.getItems().clear();
-            manager.getTodayTasks().forEach(t -> taskListView.getItems().add(t.toString()));
+            taskListView.getItems().setAll(manager.getTodayTasks());
         });
 
         Button filterHighButton = new Button("High Priority");
         filterHighButton.setOnAction(e -> {
-            taskListView.getItems().clear();
-            manager.getHighPriorityTasks().forEach(t -> taskListView.getItems().add(t.toString()));
+            taskListView.getItems().setAll(manager.getHighPriorityTasks());
         });
 
         VBox layout = new VBox(10, titleField, prioritySpinner, datePicker, addButton, deleteButton,
@@ -82,8 +88,7 @@ public class TaskSchedulerApp extends Application {
     }
 
     private void updateList() {
-        taskListView.getItems().clear();
-        manager.getAllTasks().forEach(t -> taskListView.getItems().add(t.toString()));
+        taskListView.getItems().setAll(manager.getAllTasks());
     }
 
     private void scheduleReminder(Task task) {
@@ -98,5 +103,4 @@ public class TaskSchedulerApp extends Application {
             }
         }, delay);
     }
-    
 }

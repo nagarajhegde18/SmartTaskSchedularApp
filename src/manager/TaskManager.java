@@ -1,30 +1,51 @@
 package manager;
 
 import model.Task;
-import java.util.PriorityQueue;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class TaskManager {
-    private PriorityQueue<Task> taskQueue = new PriorityQueue<>();
+    private List<Task> tasks = new ArrayList<>();
 
-    public void addTask(Task task) { taskQueue.add(task); }
-    public Task getNextTask() { return taskQueue.peek(); }
-    public Task removeNextTask() { return taskQueue.poll(); }
+    public void addTask(Task task) {
+        tasks.add(task);
+    }
+
+    public void removeTask(Task task) {
+        tasks.remove(task);
+    }
+
+    public Task getNextTask() {
+        return tasks.stream().sorted().findFirst().orElse(null);
+    }
 
     public List<Task> getAllTasks() {
-        return taskQueue.stream().sorted().collect(Collectors.toList());
+        return tasks.stream().sorted().collect(Collectors.toList());
     }
 
     public List<Task> getHighPriorityTasks() {
-        return taskQueue.stream().filter(t -> t.getPriority() >= 8).sorted().collect(Collectors.toList());
-    }
-
-    public List<Task> getTodayTasks() {
-        return taskQueue.stream()
-                .filter(t -> t.getDeadline().toLocalDate().equals(java.time.LocalDate.now()))
+        return tasks.stream()
+                .filter(t -> t.getPriority() >= 8) // threshold = 8+
                 .sorted()
                 .collect(Collectors.toList());
     }
-    
+
+    public List<Task> getTodayTasks() {
+        return tasks.stream()
+                .filter(t -> t.getDeadline().toLocalDate().equals(LocalDate.now()))
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    public List<Task> getTasksRaw() {
+        return tasks; // for saving/loading
+    }
+
+    public void setTasks(List<Task> newTasks) {
+        tasks.clear();
+        tasks.addAll(newTasks);
+    }
 }
